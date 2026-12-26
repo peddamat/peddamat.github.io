@@ -30,7 +30,7 @@ const condHear=(label,mel,back,still)=>({label,bpm:96,f:(i,t,dt)=>{const s=i%16+
   const at=[1,5,9,13].indexOf(s);if(at>=0)ld(m[[0,1,2,1][at]]+12,t,dt*3)}});
 
 const setup=(bpm)=>["Press <k>SAVE</k> to keep whatever you were working on, and stop playback.",
- "Press <k>GLO</k> (again if you don't see Mix), press <k>SEL</k>, choose NEW PROJECT, press <k>SEL</k>, then <k>SEL</k> again to say yes.",
+ "Press <k>GLO</k> (again if you don't see Mix), press <k>SEL</k>, open PROJECTS with <k>SEL</k>, turn <k>SELECT</k> to NEW PROJECT, press <k>SEL</k>, then <k>SEL</k> again to say yes.",
  "Note the slot number it shows. If it says NO FREE SLOT, carry on: this demo just won't be saved unless you use SAVE TO.",
  "Press <k>HOME</k> and set the tempo to "+bpm+" with <k>KNOB 1</k>."];
 const tidy="Finished with the demo? Stop playback, then <k>GLO</k>, <k>SEL</k>, PROJECTS, turn to the demo's slot, press <k>REC</k>, then <k>SEL</k>. Check the slot number first, because this can't be undone.";
@@ -150,7 +150,7 @@ const FEATURES=[
   do:["<k>ALGORITHM</k> to T2, hold step 1, press <k>ARP</k>. <k>KNOB 1</k> = ramp up.","Hold step 7, press <k>ARP</k>. <k>KNOB 1</k> = glide: it slides in from the note before.","Listen for a few loops."]},
  {t:'A fill that waits for its cue',get:'A snare roll that only plays just before a scene change.',why:'Fill settings listen for the change, so you never have to program a separate fill pattern.',
   do:["<k>HOME</k>, press white 2 to make a second scene, then white 1.","<k>ALGORITHM</k> to T1, <k>SEQ</k>, black 2, press steps 14, 15, 16.",
-   "Hold step 14, press 15 and 16 while holding, and turn <k>KNOB 3</k> past the cycles to FILL.","Black 1, hold step 13 and set <k>KNOB 3</k> to NOT FILL, so the kick ducks out for the roll.",
+   "Hold steps 14, 15 and 16 at the same time (the top line says 3 steps) and turn <k>KNOB 3</k> right, past the cycles, to FILL.","Black 1, hold step 13 and set <k>KNOB 3</k> to NOT FILL, so the kick ducks out for the roll.",
    "Press <k>PLAY</k>, then <k>HOME</k>. Press white 2 on beat 1: the roll plays at the end of that bar, then scene 2 starts."]},
  {t:'Loosen it and perform it',get:'Swing, tighter notes and knob moves recorded into the loop.',why:'These work on the whole pattern, so they are the last polish.',
   do:["<k>HOME</k>: <k>KNOB 2</k> = swing. With T1 selected, turn <k>KNOB 3</k> for how much it gets.",
