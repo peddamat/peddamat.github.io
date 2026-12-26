@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>LOOM-8 flight manual</title>
-<meta name="claude:search" content="An interactive guide to the LOOM-8 groovebox firmware for the M-VAVE FM-1. It walks through building thirteen original songs in different genres step by step, explains why the controls work as they do, with step grids, key maps and audio previews, and includes a searchable manual and shortcut sheet.">
+<meta name="claude:search" content="An interactive guide to the LOOM-8 groovebox firmware for the M-VAVE FM-1. It walks through building thirteen original songs in different genres step by step, has five feature walkthroughs (conductor, weave, step tricks, MOD track, throws), explains why the controls work as they do, with step grids, key maps and audio previews, and includes a searchable manual and shortcut sheet.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@500;700&display=swap">
 <style>
 /* single dark theme: night-sky panels, amber = press this, ice = hear this */
@@ -28,20 +28,21 @@ header h1{font-size:34px;font-weight:800}
 header p{margin:6px 0 0;color:var(--mute)}
 nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
 nav .wrap{display:flex;gap:8px;padding-top:8px;padding-bottom:8px}
-nav button{flex:1;padding:6px}
+nav button{flex:1 1 auto;padding:6px 4px;font-size:14px}
 nav button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
 main{padding-bottom:120px}
 .view{display:none}.view.on{display:block}
 </style>
 <header class="wrap">
   <h1>LOOM-8 flight manual</h1>
-  <p>Thirteen songs, thirteen genres, one FM-1. Learn LOOM-8 by making music.</p>
+  <p>Thirteen songs and five feature walkthroughs for one FM-1. Learn LOOM-8 by making music.</p>
 </header>
 <nav><div class="wrap" role="tablist">
-  <button role="tab" data-v="song" aria-selected="true">Make the song</button>
+  <button role="tab" data-v="song" aria-selected="true">Songs</button>
+  <button role="tab" data-v="feat" aria-selected="false">Features</button>
   <button role="tab" data-v="why" aria-selected="false">Why</button>
   <button role="tab" data-v="manual" aria-selected="false">Manual</button>
-  <button role="tab" data-v="keys" aria-selected="false">Shortcuts</button>
+  <button role="tab" data-v="keys" aria-selected="false">Keys</button>
 </div></nav>
 <main class="wrap">
 
@@ -94,6 +95,34 @@ main{padding-bottom:120px}
 <p class="why">The ▶ Hear buttons are a rough browser sketch of the parts, so you can check rhythm and notes. Your FM-1 will sound different and better. In grids, amber is a new hit and dark amber is the note still holding.</p>
 </section>
 
+<section class="view" id="v-feat">
+<style>
+.ft{margin-top:28px}
+.ft .brief p{margin:8px 0 0}
+.step{margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px 16px}
+.step h3{display:flex;gap:12px;align-items:baseline;font-size:19px;font-weight:800;margin-bottom:12px}
+.step h3 em{font:700 13px var(--m);color:var(--amber);font-style:normal;min-width:2.2em}
+.step.done h3 em{color:var(--ice)}
+.step ol,.ideas ul{padding-left:20px;margin:0}
+.step li,.ideas li{margin:7px 0}
+.note{font-size:14.5px;color:var(--mute);margin:10px 0 0}
+.row.let i{display:flex;align-items:center;justify-content:center;font:700 9px var(--m);font-style:normal;color:#171a31;overflow:hidden}
+.row.let i.b{background:var(--ice)}
+.row.let i.a{background:var(--amber)}
+.toc{margin:14px 0 0;padding:0;list-style:none}
+.toc button{width:100%;text-align:left;margin-top:8px}
+.toc b{display:block;font:700 16px var(--d)}
+.toc span{color:var(--mute);font-size:14px}
+.tk{width:100%;border-collapse:collapse;font:500 13px var(--m);margin:12px 0}
+.tk td,.tk th{border-top:1px solid var(--line);padding:5px 4px;text-align:left}
+.tk th{color:var(--mute);font-weight:500}
+</style>
+<p class="why">Five features, each with a demo you build from an empty project. The button presses are checked against the manual and firmware source, not tried on an FM-1, so trust your screen if it differs. The ▶ Hear buttons are a rough browser sketch.</p>
+<ul class="toc" id="toc"></ul>
+<div id="fbar" style="position:sticky;z-index:4;background:var(--bg);padding:8px 0"><select id="fjump" aria-label="Jump to a feature or step" style="width:100%;padding:11px;font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px"></select></div>
+<div id="feats"></div>
+</section>
+
 <section class="view" id="v-why">
 <h2 style="margin:20px 0 8px;font-size:22px">Why it works this way</h2>
 <p class="why">This is my reading of the design to help it stick. The manual says what each control does, not why the authors chose it.</p>
@@ -112,9 +141,10 @@ main{padding-bottom:120px}
 .m td:first-child,#v-keys td:first-child{font-weight:600;width:32%}
 </style>
 <input id="q" type="search" placeholder="Search the manual (try: swing, reverb, sample)" aria-label="Search the manual">
+<div id="jumpbar" style="position:sticky;z-index:4;background:var(--bg);padding:8px 0"><select id="jump" aria-label="Jump to a section" style="width:100%;padding:11px;font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px"></select></div>
 <p id="none" hidden>Nothing matches. Try a shorter word.</p>
 
-<details class="m"><summary>Start here: install and ideas</summary>
+<details class="m" open><summary>Start here: install and ideas</summary>
 <p>LOOM-8 turns the FM-1 into an eight track groovebox. Install it from the <a href="https://charlesvestal.github.io/fm1-loom/install/">install page</a>. It is a different firmware from "Loom FM-1".</p>
 <table>
 <tr><td>Step</td><td>One slot in time, usually a sixteenth note. 16 make a bar.</td></tr>
@@ -129,14 +159,14 @@ main{padding-bottom:120px}
 <tr><td>Arpeggio</td><td>A chord played one note at a time.</td></tr>
 </table></details>
 
-<details class="m"><summary>The buttons, knobs and screen</summary>
+<details class="m" open><summary>The buttons, knobs and screen</summary>
 <p><span class="k">ALGORITHM</span> picks the track (T1–T8, then COND, THROW, WEAVE, MOD). <span class="k">SELECT</span> moves between pages. <span class="k">PRESETS</span> browses. <span class="k">KNOB 1–4</span> set the four values at the bottom of the screen. <span class="k">OCT±</span> shifts octave, except on Steps where it shows the next bar.</p>
 <p>A button reopens its last page; press again for the first page. HOME always opens Arrange. Hold any button one second for help.</p>
 <h3>The SEL list</h3><p>↵ rows do something (press SEL), ▸ rows are settings (turn ALGORITHM), › rows open another list (HOME goes back). Dim rows say why.</p>
 <h3>Screen</h3><p>Top line: track, page, scene, tempo, "unsaved". Bottom two lines: what controls do here. Red means recording or a locked value. A question is answered SEL yes, HOME no.</p>
 </details>
 
-<details class="m"><summary>Steps: writing and editing</summary>
+<details class="m" open><summary>Steps: writing and editing</summary>
 <p>Hold SEQ and play a note or chord, let go, press white keys to write it. Press a step again to clear. On drums, press a black key to choose the sound first. Tap SEQ to play along without writing; tap again to return.</p>
 <h3>While holding a step</h3>
 <table><tr><td>Knobs 1–4</td><td>velocity, length, chance, pitch</td></tr><tr><td>SELECT</td><td>nudge up to half a step</td></tr><tr><td>Later white key</td><td>stretch the note</td></tr><tr><td>OCT±</td><td>move the step</td></tr><tr><td>Black key (drums)</td><td>add or remove a sound</td></tr><tr><td>Tap SEQ</td><td>replace notes, tap again</td></tr><tr><td>SEL</td><td>see, remove, copy, paste</td></tr><tr><td>More step keys</td><td>edit several at once</td></tr></table>
@@ -147,22 +177,22 @@ main{padding-bottom:120px}
 <h3>Euclid</h3><p>SELECT twice: K1 pulses, K2 length, K3 offset, K4 velocity. Spreads hits evenly; each drum has its own. Your written steps stay. PULSES 0 turns it off. A drum can also have its own length: hold its black key, turn K2.</p>
 </details>
 
-<details class="m"><summary>Tricks</summary>
+<details class="m" open><summary>Tricks</summary>
 <p>Hold a step, press ARP, K1 picks a trick, K2 sets it, K3–K4 add a second. SELECT gives each a chance, and on synth tracks a per-step arp or player.</p>
 <table><tr><td>pulse / hold</td><td>repeat / sustain over next 1–9 steps</td></tr><tr><td>ratchet, flam</td><td>quick repeats; soft hit before</td></tr><tr><td>velocity</td><td>fixed loudness</td></tr><tr><td>ramp up, down, random</td><td>a new scale note each loop (synth)</td></tr><tr><td>glide, bend</td><td>slide or bend pitch</td></tr><tr><td>tonality</td><td>ignore or alter the conductor</td></tr><tr><td>jump</td><td>move the playhead</td></tr><tr><td>cycle lock / trick / step</td><td>apply only every few loops</td></tr></table></details>
 
-<details class="m"><summary>Recording</summary>
+<details class="m" open><summary>Recording</summary>
 <p><b>Live:</b> hold REC + press PLAY, or tap REC while playing. Knobs are recorded as locks.</p>
 <p><b>Step entry:</b> stopped, tap REC on Steps and play. Keep the key held and tap OCT+ to tie. OCT+ skips, OCT− goes back, REC + OCT clears.</p>
 <p><b>Settings:</b> stopped, hold REC. K1 click, K2 count-in (1, 2 bars or first note), K3 quantize, K4 mode (auto, overdub, replace, extend).</p></details>
 
-<details class="m"><summary>Sounds, envelopes and LFO</summary>
+<details class="m" open><summary>Sounds, envelopes and LFO</summary>
 <p>EDIT + PRESETS browses 176 presets. Hold EDIT and turn ALGORITHM to change engine. SEL: save to U1–U64 (hold SAVE + white key for 1–16), copy, paste, randomize, reset, follows conductor.</p>
 <p>Extra EDIT pages: Notes (poly, mono, legato, retrig, portamento, bend, octave) and Output (volume, low cut, drum or melodic group). 16 synth notes total.</p>
 <h3>ENV</h3><p>Amp env, filter (types lp24, ladder, lp12, hp12, bp12, off), filter env, and two mod envelopes. For a mod env press SEL, pick TARGET, then AMOUNT right pushes up, left pulls down.</p>
 <h3>LFO</h3><p>wave (steady), wobble (vibrato/tremolo), drift (slow random), pump (ducks on another track; SOURCE kicks = kick only). Rate left is tempo synced, right is Hz. Page 2 START: restart per note or free.</p></details>
 
-<details class="m"><summary>Engines and their knobs</summary>
+<details class="m" open><summary>Engines and their knobs</summary>
 <table>
 <tr><td>knit</td><td>Stacked waves. Wave, detune, voices, width. Osc 2 (interval, fine, wave, shape), sync/sweep/cross, sub, noise, analog. Turn osc 2 up on Levels.</td></tr>
 <tr><td>rayon</td><td>FM. Bright, ratio, edge, tine; FM decay, hold, keyscale; extra op pair (stack or layer).</td></tr>
@@ -179,68 +209,68 @@ main{padding-bottom:120px}
 <tr><td>midi</td><td>Plays outside gear; 8 knobs send CCs. No effects; mute on Arrange.</td></tr>
 </table></details>
 
-<details class="m"><summary>Drums and kits</summary>
+<details class="m" open><summary>Drums and kits</summary>
 <p>Black keys: kick, snare, hat, open hat, clap, low tom, high tom, conga, shaker, string, fm. Up to three kits per project.</p>
 <p>EDIT then a black key shapes that sound (white keys still write steps). Hold EDIT to play the kit on white keys. Pages: engine, sound (model, random, pan, volume), sends; ENV has amp, filter, filter env and whole-kit filter. SEL has play mode, choke groups, copy sound, save kit (K1–K8), randomize.</p>
 <p><b>Kits:</b> Loom, Nylon, Elastane, Wire, Burlap, Sequin, Frayed, Denim, Linen, Velvet, Twill (909). Change with EDIT + PRESETS.</p>
 <p><b>30 models:</b> kick, snare, hat, clap, shaker, tambourine, string, conga, tom, fm, sample; electronic x kick/snare/hat/clap/tom/rim/fm/noise; clang, sophie; 909 kick, snare, tom, rim, clap, hat, open, ride, crash. "NO SAMPLES" on a 909 hat or cymbal means reinstall from the install page.</p></details>
 
-<details class="m"><summary>Samples and breaks</summary>
+<details class="m" open><summary>Samples and breaks</summary>
 <p>13 sounds built in, room for 32 of yours. Connect USB, open the <a href="https://charlesvestal.github.io/fm1-loom/samples/">samples page</a> in Chrome or Edge, drop WAV, AIFF, MP3, FLAC, M4A or OGG, set root notes and loop bars, Send. Space ranges from about 5 s at 32 kHz to 35 s at 11 kHz. Leave out the built-in sounds for more.</p>
 <p>The four breaks (classic, heat, choke, ecstasy) are added with "Add the breaks". A factory break cut in 8 sits on white 1, black 2, white 3, black 4, white 5, black 6, white 7, white 8. Write them every other step (choke: every fourth).</p>
 <p>The same page makes kits and edits slices. A command line tool, tools/loom_samples.py, can back up and load too.</p></details>
 
-<details class="m"><summary>Effects</summary>
+<details class="m" open><summary>Effects</summary>
 <p>Four places: two inserts per track (FX), shared FX I and II (sends), and one Master FX. PRESETS picks, K1–3 shape, K4 mix. A new project has delay on FX I, reverb on FX II. More settings live under SEL, "more knobs".</p>
 <table><tr><td>Color</td><td>drive, rat, fold, crush, ring, tilt, tape, sampler, lofi</td></tr><tr><td>Movement</td><td>tremolo, gate (24 patterns), phaser, univibe, chorus, juno, autowah</td></tr><tr><td>Space</td><td>delay (1/32–1/4D, hold), rumble (bass from kick reverb), reverb (13 types: lush, lush S, shimmer, plate, 9 PSX)</td></tr></table>
 <p>Delay, reverb, chorus, lofi and rumble share memory. "no memory": switch one off or choose a smaller one.</p></details>
 
-<details class="m"><summary>Arp and other players</summary>
+<details class="m" open><summary>Arp and other players</summary>
 <p>ARP, K1: arp, strum, hold, random. They work on keys and on steps (give a step a chord and a long length).</p>
 <p><b>Arp:</b> up, down, bounce, bounce+, converge, diverge, played, random; rate, range to 4 octaves, gate, style (pedal, double, thirds, hi pedal), hold, one-key chords.</p>
 <p><b>Strum:</b> a chord from one key; roll, pattern, shape (triad, 7th, 9th, sus, held, cond).</p>
 <p><b>Random:</b> density, new note, new beat, length, late, vel, gate, octave range. On Steps, hold a step and press SEQ to choose its notes.</p></details>
 
-<details class="m"><summary>Conductor</summary>
+<details class="m" open><summary>Conductor</summary>
 <p>COND sets key, scale (EDIT: K1, K2, K3 hear, K4 snap) and chords (SEQ, one step per beat; K3 scale 16 = one per bar). Set each track with SEL, FOLLOWS CONDUCTOR.</p>
 <table><tr><td>no</td><td>ignores chords</td></tr><tr><td>diatonic</td><td>moves by scale steps, in key (default)</td></tr><tr><td>transpose</td><td>same distance, may leave key</td></tr><tr><td>harmony</td><td>nearest chord notes, smooth pads</td></tr><tr><td>degree</td><td>scale degrees mapped onto chord tones</td></tr></table>
 <p>SELECT to Routing to toggle tracks, or Follow to let one track set the chords.</p></details>
 
-<details class="m"><summary>Weave</summary>
+<details class="m" open><summary>Weave</summary>
 <p>ARP, SELECT once. Black key picks another track, white its pattern, K3 the rule: bars (alternate), steps (odd yours, even theirs), rhythm (yours, their notes), pitch (their rhythm, your notes). K4 "on WEAVE" lets you hold keys on the WEAVE track (1–8, 9 conductor, 10 throws). SEL, KEEP AS PATTERN saves it.</p></details>
 
-<details class="m"><summary>Throws</summary>
+<details class="m" open><summary>Throws</summary>
 <p>FX, SELECT to Throws. Hold a key; lower octave hits drums, upper hits melody. White: mute, stutter, repeat, echo, build, floor, jumble. Black: warble, pan, octave, chop, ring. White 16 makes both sides react. K1 latch, K2 drum filter, K3 melody filter, K4 mix filter. Hold REC while throwing to record them.</p></details>
 
-<details class="m"><summary>Scenes, song, groove</summary>
+<details class="m" open><summary>Scenes, song, groove</summary>
 <p>HOME: white key plays a scene (starts next bar; press again to jump). Empty key copies the current one. Hold 1 s to clear. OCT+ for 17–32. Black 1–8 mute tracks, 9 conductor, 10 throws, 11 MOD. SEL: switch at next bar, 2 bars, 4 bars or T1 end; time signatures 3/4 to 12/8.</p>
 <p>K1 tempo (hold HOME for tenths), K2 groove (swing, lilt, weave, stretch, drunk, jitter, accent, lazy, push pull, sway, swell), K3 this track's amount, K4 pattern.</p>
 <p>HOME twice: Song. White keys add scenes. K1 slot, K2 scene, K3 bars, K4 loop or stop. SEL inserts, duplicates, deletes, adds a 1, 2 or 4 bar riser. Hold SEQ + PLAY loops around a scene change to work on fills.</p></details>
 
-<details class="m"><summary>MOD track (slow knob movement)</summary>
+<details class="m" open><summary>MOD track (slow knob movement)</summary>
 <p>ALGORITHM to MOD, SEQ. K1 pattern for this scene, K3 step size, K2 length. SEL: new lane (track, page, knob) or LEARN. Set values on steps with K4. PRESETS picks the shape: step, ramp, slow start, slow end, smooth. 8 lanes per pattern, 96 per project.</p></details>
 
-<details class="m"><summary>Mix and master</summary>
+<details class="m" open><summary>Mix and master</summary>
 <p>GLO is the mixer: ALGORITHM picks a track; knobs are send I, send II, pan, level. Black key mutes. HOME + black solos. SEL + black hears only its effects. Hold GLO to do this from anywhere.</p>
 <p>SELECT on: FX I, FX II, Master EQ (low, mid, high, drive), Master FX, DJ filters (drums, melodic, mix, resonance), Master out (drums, melodic, compressor, pump) and a shared LFO. PUMP SOURCE and RELEASE are under SEL.</p></details>
 
-<details class="m"><summary>Saving, backup and export</summary>
+<details class="m" open><summary>Saving, backup and export</summary>
 <p>Autosaves when quiet, or press SAVE. 3 projects: GLO, SEL, PROJECTS. <a href="https://charlesvestal.github.io/fm1-loom/backup/">Backup page</a> saves projects, presets, kits and samples; restoring replaces all. <a href="https://charlesvestal.github.io/fm1-loom/presets/">Presets page</a> loads packs, including Juno-106 and Prophet-5 patches.</p>
 <p><a href="https://charlesvestal.github.io/fm1-loom/export/">Export page</a>: stereo WAV, stems, or MIDI. Save first. Stems lack send and master effects; MIDI lacks tricks, players, weaves, throws and conductor.</p></details>
 
-<details class="m"><summary>Connecting gear</summary>
+<details class="m" open><summary>Connecting gear</summary>
 <p><b>Bluetooth audio:</b> GLO, SEL, SETTINGS, BLUETOOTH, AUDIO DEVICE. It lags about ⅓ s and mutes the jack, so play on headphones by wire.</p>
 <p><b>MIDI:</b> over USB and Bluetooth (one Bluetooth link at a time). The TRS jack is input only. T1–T8 are channels 1–8, FX I 9, FX II 10, master 11, 12–16 play the selected track. Drums are notes 36–46. Program change 0–31 on channel 11 picks scenes. CC 113–116 turn knobs 1–4.</p>
 <p><b>Clock:</b> follows incoming by default; can send or stay internal; SYNC adjusts timing. <b>USB audio:</b> 10 channels (mix, then T1–T8). On Windows set output to 44100 Hz.</p></details>
 
-<details class="m"><summary>Settings and MIDI CCs</summary>
+<details class="m" open><summary>Settings and MIDI CCs</summary>
 <p>GLO, SEL, SETTINGS: USB port, card, BT MIDI, BT audio, USB audio level, clock, notes out, sync, CC out, program change out, CC in (absolute/relative), other channels, lights, theme, large type, show modulation, autosave, loop throws, audition.</p>
 <table><tr><td>7, 10, 9</td><td>level, pan, mute</td></tr><tr><td>91, 93</td><td>sends I, II</td></tr><tr><td>74, 71</td><td>cutoff, resonance</td></tr><tr><td>73, 75, 72</td><td>attack, decay, release</td></tr><tr><td>5, 1, 76, 64</td><td>portamento, LFO amount, rate, sustain</td></tr><tr><td>94, 95</td><td>insert mixes</td></tr><tr><td>16–26, 80–90, 102–112</td><td>kit sound mute, pan, level</td></tr></table></details>
 
-<details class="m"><summary>LOOM-8 SD (memory card version)</summary>
+<details class="m" open><summary>LOOM-8 SD (memory card version)</summary>
 <p>Needs an m-card or USB drive (FAT32). Stereo samples of any length, 16 projects, multisampled instruments, USB keyboards. Installing over standard erases projects and presets, so back up first. Use the <a href="https://charlesvestal.github.io/fm1-loom/install/card/">card installer</a>. Record samples over USB with SEL, RECORD SAMPLE. USB host needs a powered OTG cable or hub.</p></details>
 
-<details class="m"><summary>Troubleshooting and recovery</summary>
+<details class="m" open><summary>Troubleshooting and recovery</summary>
 <ul><li>Silent track: check the GLO mixer and solo, the HOME mute, and a "-" pattern.</li><li>Missing steps: look for "woven".</li><li>No sound at all: Bluetooth audio may be connected.</li><li>Only three kits play at once.</li><li>Red CRASH screen: it restarts. Photograph it and report it if it repeats.</li><li>SAFE MODE (two failed starts): reinstall over USB, or press PLAY to retry.</li><li>Update mode: hold REC while powering on (with m-bootloader, hold PLAY for recovery).</li><li>Won't start: M-VAVE's M-FLASHER, or follow the rescue steps in the <a href="https://github.com/charlesvestal/fm1-loom/blob/main/docs/MANUAL.md">full manual</a>.</li></ul></details>
 
 <p class="why">Condensed from the <a href="https://github.com/charlesvestal/fm1-loom/blob/main/docs/MANUAL.md">LOOM-8 manual</a> by its authors. There is also a <a href="https://www.youtube.com/watch?v=d84QXnfulRE">demo video</a>.</p>
@@ -256,6 +286,7 @@ main{padding-bottom:120px}
 <button id="stop">■ Stop</button>
 
 <script src="songs.js"></script>
+<script src="features.js"></script>
 <script>
 const S=[ // title, instructions, why, grid rows [label,'16 or 32 chars'], lit white keys, lit black keys, key caption, layers heard
 ["Set up a clean slate",["Press <k>GLO</k>, <k>SEL</k>, PROJECTS and pick an empty one. If all three are full, back one up first.","Press <k>HOME</k> and set tempo to 100 with <k>KNOB 1</k>.","Turn <k>KNOB 2</k> to <b>swing</b>. Later give drums a small amount with <k>KNOB 3</k>.","Put wired headphones on."],"A slow tempo leaves room for long echoes. That space is most of what sounds spacey."],
@@ -356,12 +387,17 @@ function playSong(i,t,dt){const o=SONGS[cur-1],len=o.bar||16,s=i%len,bar=Math.fl
  if(has('chords'))o.chord.hits.forEach(([a,l])=>{if(a-1==s)ch.forEach(k=>tone(wm(k-1),t,dt*l*.9,o.chord.wave,.05,l>8?.3:.01,1800,1))});
  if(has('lead'))at(o.lead.notes).forEach(([,k,l])=>tone(wm(k-1),t,dt*l*.9,o.lead.wave,o.lead.wave=='sine'||o.lead.wave=='triangle'?.18:.07,.02,4000,1));
  const vis=(t-ac.currentTime)*1000;setTimeout(()=>{if(!timer||!playEl)return;playEl.querySelectorAll('.row:not(.n)').forEach(r=>r.querySelectorAll('i').forEach((c,j)=>c.classList.toggle('now',j==s)))},Math.max(0,vis))}
-function stop(){clearInterval(timer);timer=0;$('#stop').style.display='none';document.querySelectorAll('.now').forEach(c=>c.classList.remove('now'))}
+let paused=false,playBtn=null;
+const label=()=>{if(playBtn)playBtn.textContent=paused?'▶ Resume':'❚❚ Pause'};
+function toggle(){paused=!paused;paused?ac.suspend():ac.resume();label()}
+function unhook(){if(playBtn)playBtn.textContent=playBtn.dataset.label||'▶ Hear it so far';playBtn=null;paused=false}
+function stop(){unhook();clearInterval(timer);timer=0;$('#stop').style.display='none';document.querySelectorAll('.now').forEach(c=>c.classList.remove('now'))}
+function startF(d,el){stop();ctx();playEl=null;step=0;next=ac.currentTime+.08;const dt=60/d.bpm/4;timer=setInterval(()=>{while(next<ac.currentTime+.15){d.f(step,next,dt);step++;next+=dt}},30);$('#stop').style.display='block'}
 function start(l,el){stop();ctx();layers=l;playEl=el;step=0;next=ac.currentTime+.08;const dt=60/(cur?SONGS[cur-1].bpm:100)/4;timer=setInterval(()=>{while(next<ac.currentTime+.15){play(step,next,dt);step++;next+=dt}},30);$('#stop').style.display='block'}
 $('#stop').onclick=stop;
 $('#steps').onclick=e=>{const t=e.target.closest('button');if(!t)return;const d=t.closest('.st'),i=+d.dataset.i;
- if(t.dataset.n){ctx();tone(+t.dataset.n,ac.currentTime,.4,'triangle',.3,.01,3000,1)}
- else if(t.dataset.h)start(t.dataset.h.split(','),d);
+ if(t.dataset.n){if(paused)stop();ctx();tone(+t.dataset.n,ac.currentTime,.4,'triangle',.3,.01,3000,1)}
+ else if(t.dataset.h){if(t===playBtn)toggle();else{start(t.dataset.h.split(','),d);playBtn=t;label()}}
  else if(t.classList.contains('mark')){stop();const was=done.includes(i);done=was?done.filter(x=>x!=i):[...done,i];try{localStorage.setItem(ST,JSON.stringify(done))}catch(e){}render();const n=openStep(was?i:i+1);if(n)n.scrollIntoView({block:'start'});if(n)window.scrollBy(0,-70)}};
 const WHY=[
 ["Why is ALGORITHM the track picker?","The names are printed on the FM-1's own panel, and LOOM-8 gives the knobs new jobs. Think of them as three sizes of choice. <b>ALGORITHM = which</b> (which track, or which value on a list row). It works on almost every page, so you can hop between parts without losing your place."],
@@ -378,11 +414,32 @@ const WHY=[
 $('#whys').innerHTML=WHY.map(([q,a])=>'<details class="m"><summary>'+q+'</summary><p>'+a+'</p></details>').join('');
 $('#pick').innerHTML=['Slow Orbit (indie electronica)'].concat(SONGS.map(o=>o.title+' ('+o.genre+')')).map((t,i)=>'<option value="'+i+'">'+(i+1)+'. '+t+'</option>').join('');
 $('#pick').onchange=e=>pick(+e.target.value);
+const km=t=>t.replace(/<k>/g,'<span class="k">').replace(/<\/k>/g,'</span>');
+const lgrid=rows=>'<div class="grid"><div class="row n"><span></span>'+[...Array(16)].map((_,i)=>'<i>'+(i+1)+'</i>').join('')+'</div>'+rows.map(([l,c])=>'<div class="row let"><span>'+l+'</span>'+c.map(x=>x?'<i class="'+x.s+'">'+(x.n=='x'?'':x.n)+'</i>':'<i></i>').join('')+'</div>').join('')+'</div>';
+const throwTable='<table class="tk"><tr><th>Throw</th><th>Drums key</th><th>Melodic key</th></tr>'+[['mute','white 1','white 8'],['stutter','white 2','white 9'],['repeat','white 3','white 10'],['echo','white 4','white 11'],['build','white 5','white 12'],['floor','white 6','white 13'],['jumble','white 7','white 14'],['warble','black 1','black 6'],['pan','black 2','black 7'],['octave','black 3','black 8'],['chop','black 4','black 9'],['ring','black 5','black 10'],['both groups','white 16','']].map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</table>';
+let fdone=[];try{fdone=JSON.parse(localStorage.getItem('loom8-features'))||[]}catch(e){}
+function renderF(){
+ $('#feats').innerHTML=FEATURES.map((f,a)=>'<div class="ft" id="f-'+f.id+'"><div class="brief"><h2>'+(a+1)+'. '+f.name+'</h2><p><b>'+f.hook+'</b></p><p>'+f.what+'</p><p>'+f.use+'</p>'+(f.keys?throwTable:'')+'</div>'+f.steps.map((s,i)=>{const id=f.id+'-'+i,d=fdone.includes(id);return '<div class="step'+(d?' done':'')+'" id="f-'+id+'"><h3><em>'+(d?'✓':i+1)+'</em><span>'+s.t+'</span></h3><div class="goal"><p><b>You\'ll get:</b> '+s.get+'</p><p><b>Why:</b> '+s.why+'</p></div><ol>'+s.do.map(x=>'<li>'+km(x)+'</li>').join('')+'</ol>'+(s.grid?grid(s.grid):'')+(s.rows?lgrid(s.rows):'')+(s.note?'<p class="note">'+s.note+'</p>':'')+'<div class="acts">'+(s.hear||[]).map((h,n)=>'<button class="hear" data-p="'+a+','+i+','+n+'" data-label="'+h.label+'">'+h.label+'</button>').join('')+'<button class="mark" data-id="'+id+'">'+(d?'Mark not done':'Mark done')+'</button></div></div>'}).join('')+'<div class="step ideas" id="f-'+f.id+'-use"><h3><em>★</em><span>Ways to use it</span></h3><ul>'+f.ideas.map(x=>'<li>'+km(x)+'</li>').join('')+'</ul></div></div>').join('')}
+function goF(id){const e=document.getElementById(id);if(!e)return;const top=document.querySelector('nav').offsetHeight;$('#fbar').style.top=top+'px';window.scrollTo(0,e.getBoundingClientRect().top+window.scrollY-top-$('#fbar').offsetHeight-4)}
+renderF();
+$('#toc').innerHTML=FEATURES.map((f,a)=>'<li><button data-go="f-'+f.id+'"><b>'+(a+1)+'. '+f.name+'</b><span>'+f.hook+'</span></button></li>').join('');
+$('#toc').onclick=e=>{const b=e.target.closest('button');if(b)goF(b.dataset.go)};
+const fj=$('#fjump');fj.add(new Option('Jump to a feature or step…',''));
+FEATURES.forEach((f,a)=>{const g=document.createElement('optgroup');g.label=(a+1)+'. '+f.name;g.append(new Option(f.name+': overview','f-'+f.id),...f.steps.map((s,i)=>new Option((i+1)+'. '+s.t,'f-'+f.id+'-'+i)),new Option('★ Ways to use it','f-'+f.id+'-use'));fj.append(g)});
+fj.onchange=()=>{goF(fj.value);fj.value=''};
+$('#feats').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.p){const [a,i,n]=b.dataset.p.split(',').map(Number);if(b===playBtn)toggle();else{startF(FEATURES[a].steps[i].hear[n]);playBtn=b;label()}}
+ else{const id=b.dataset.id,was=fdone.includes(id);fdone=was?fdone.filter(x=>x!=id):[...fdone,id];try{localStorage.setItem('loom8-features',JSON.stringify(fdone))}catch(e){}const card=b.closest('.step');card.classList.toggle('done',!was);card.querySelector('h3 em').textContent=was?+id.split('-')[1]+1:'✓';b.textContent=was?'Mark done':'Mark not done'}};
 let last=0;try{last=+localStorage.getItem('loom8-pick')||0}catch(e){}
-function show(v){if(!['song','why','manual','keys'].includes(v))v='song';document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id=='v-'+v));document.querySelectorAll('[role=tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.v==v))}
+function show(v){if(!['song','feat','why','manual','keys'].includes(v))v='song';document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id=='v-'+v));document.querySelectorAll('[role=tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.v==v))}
 document.querySelectorAll('[role=tab]').forEach(b=>b.onclick=()=>{location.hash=b.dataset.v;show(b.dataset.v);window.scrollTo(0,0)});
 addEventListener('hashchange',()=>show(location.hash.slice(1)));show(location.hash.slice(1));
-$('#q').oninput=e=>{const q=e.target.value.trim().toLowerCase();let n=0;document.querySelectorAll('#v-manual .m').forEach(d=>{const hit=!q||d.textContent.toLowerCase().includes(q);d.hidden=!hit;d.open=!!q&&hit;if(hit)n++});$('#none').hidden=n>0};
+$('#q').oninput=e=>{const q=e.target.value.trim().toLowerCase();let n=0;document.querySelectorAll('#v-manual .m').forEach(d=>{const hit=!q||d.textContent.toLowerCase().includes(q);d.hidden=!hit;d.open=true;if(hit)n++});$('#none').hidden=n>0};
+const jt=[],jump=$('#jump');jump.add(new Option('Jump to a section…',''));
+document.querySelectorAll('#v-manual .m').forEach(d=>{[d.querySelector('summary'),...d.querySelectorAll('h3')].forEach((h,n)=>{jump.add(new Option((n?'\u2003\u2003':'')+h.textContent,jt.length));jt.push([d,h])})});
+jump.onchange=()=>{if(!jump.value)return;const [d,h]=jt[+jump.value];if($('#q').value){$('#q').value='';$('#q').dispatchEvent(new Event('input'))}d.open=true;
+ const top=document.querySelector('nav').offsetHeight;$('#jumpbar').style.top=top+'px';window.scrollTo(0,h.getBoundingClientRect().top+window.scrollY-top-$('#jumpbar').offsetHeight-6);jump.value=''};
+const stick=()=>{$('#jumpbar').style.top=$('#fbar').style.top=document.querySelector('nav').offsetHeight+'px'};addEventListener('resize',stick);document.querySelector('nav').addEventListener('click',stick);
 const boot=d=>{pick(d&&d.song!=null?d.song:last<=SONGS.length?last:0);if(d&&d.q){$('#q').value=d.q;$('#q').dispatchEvent(new Event('input'))}if(d&&d.open!=null)openStep(d.open)};
 window.claude?.hot?.snapshot(()=>({song:cur,q:$('#q').value,open:document.querySelector('.st[open]')?.dataset.i}));
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
