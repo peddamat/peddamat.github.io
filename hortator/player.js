@@ -58,6 +58,7 @@ function stage(){const l=L[at],m=l.m[mv];
   if(q('#shot'))q('#shot').innerHTML=P&&m.s?'<svg viewBox="0 0 '+m.s[2]+' '+m.s[3]+'">'+screen(m.s,0,0,m.s[2],m.s[3])+'</svg>':'';
   q('.row').classList.toggle('solo',!(P&&m.s));
   q('#say').innerHTML='<small>'+(mv+1)+' of '+l.m.length+'</small>'+words(m.t)+(m.v?' <button class="more" id="whole">'+(whole?'Zoom in':'Whole screen')+'</button>':'');
+  const nt=q('.row .note');if(nt)nt.hidden=!!l.e&&mv<l.m.length-1;
   document.querySelectorAll('#dots button').forEach((b,i)=>{b.className=i==mv?'on':i<mv?'was':'';b.setAttribute('aria-current',i==mv?'step':'false')});
   document.querySelectorAll('#all li').forEach((b,i)=>b.classList.toggle('on',i==mv));foot()}
 function foot(){const l=L[at],end=!l.m||mv==l.m.length-1;q('#back').disabled=!at&&!mv;q('#next').textContent=!end?'Next':at==L.length-1?'Finish':'Next lesson'}
@@ -68,7 +69,7 @@ function lesson(i,m,scroll){hush();whole=false;at=Math.max(0,Math.min(L.length-1
    +(l.h?'<div class="idea">'+words(l.h)+'</div>':'')
    +(l.m?'<div id="pic"></div><div class="row"><button id="shot" aria-label="The screen after this move. Tap to enlarge"></button><div><p id="say" aria-live="polite"></p>'+note+'</div></div><div id="dots">'+l.m.map((_,i)=>'<button aria-label="Move '+(i+1)+'"></button>').join('')+'</div>':'')
    +(l.m?'':note);
-  q('#all').innerHTML=l.m?'<h3>All '+l.m.length+' moves in this lesson</h3><ol>'+l.m.map(m=>'<li>'+words(m.t)+'</li>').join('')+'</ol>':'';
+  q('#all').innerHTML=l.m?'<h3>All '+l.m.length+' moves in this lesson</h3><ol>'+l.m.map(m=>'<li>'+words(m.t)+'</li>').join('')+'</ol>'+(l.e&&l.n?'<p>'+words(l.n)+'</p>':''):'';
   q('#jump').value=at;q('#count').textContent=done.length+' of '+L.length+' done';q('#bar i').style.width=done.length/L.length*100+'%';
   l.m?stage():foot();
   if(scroll)settle(true)}
@@ -84,22 +85,47 @@ function step(d){const l=L[at];
 /* ---------- other tabs ---------- */
 const about=n=>{const c=GUIDE.controls,num=/^(\D+)(\d+)$/.exec(n);return c[n]||num&&c[num[1]+'*']&&c[num[1]+'*'].replace(/#/g,num[2])||''};
 function tour(n){n=alias(n);if(!C[n])return;q('#tour').innerHTML=panel([[C[n].type=='knob'?'t':'p',[n],C[n].type=='knob'?0:null]],null,null,true);q('#what').innerHTML='<b>'+esc(said(n))+'</b> '+(words(about(n))||'')}
-function show(v){hush();const rf=v=='reference';q('#rjump').hidden=!rf;q('#jump').hidden=q('#count').hidden=rf;document.querySelectorAll('nav [data-v]').forEach(b=>b.setAttribute('aria-selected',b.dataset.v==v));document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!=v);scrollTo(0,Math.min(scrollY,q('main').offsetTop-q('nav').offsetHeight));q('nav').classList.toggle('slim',v=='learn')}
+function show(v){hush();const rf=v=='reference';q('#rjump').hidden=!rf;q('#jump').hidden=q('#count').hidden=rf;q('.pick').hidden=v=='find';document.querySelectorAll('nav [data-v]').forEach(b=>b.setAttribute('aria-selected',b.dataset.v==v));document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!=v);scrollTo(0,Math.min(scrollY,q('main').offsetTop-q('nav').offsetHeight));q('nav').classList.toggle('slim',v=='learn')}
 if(P){q('#tour').innerHTML=panel([],null,null,true);q('#what').textContent='Tap any control to see what it does.';
   /* a pattern such as w* covers a run of controls; ones it covers are only shown when tapped */
   const G=GUIDE.controls,run=n=>{const a=Object.keys(C).filter(c=>/\d$/.test(c)&&c.replace(/\d+$/,'')==n.slice(0,-1)),t=said(a[0]||n);return a.length>1?t[0].toUpperCase()+t.slice(1)+' to '+a[a.length-1].match(/\d+$/):n};
   q('#list').innerHTML=Object.keys(G).filter(n=>n.endsWith('*')||!G[n.replace(/\d+$/,'')+'*']).map(n=>'<li><b>'+esc(n.endsWith('*')?run(n):said(n))+'</b> '+words(G[n].replace(/#/g,'N'))+'</li>').join('')}
 else q('[data-v=controls]').remove();
 if(GUIDE.ref.length){let g=null,o='',h='<option value="">Jump to…</option>';
-  GUIDE.ref.forEach((r,i)=>{if(r.g&&r.g!=g){o+='<h2 class="grp" id="grp-'+i+'">'+esc(r.g)+'</h2>';h+=(g?'</optgroup>':'')+'<optgroup label="'+esc(r.g)+'">';g=r.g}h+='<option value="'+i+'">'+esc(r.h)+'</option>';o+='<article id="ref-'+i+'"><h2>'+esc(r.h)+'</h2>'+words(r.html)+'</article>'});
+  GUIDE.ref.forEach((r,i)=>{if(r.g&&r.g!=g){o+='<h2 class="grp" id="grp-'+i+'">'+esc(r.g)+'</h2>';h+=(g?'</optgroup>':'')+'<optgroup label="'+esc(r.g)+'">';g=r.g}h+='<option value="'+i+'">'+esc(r.h)+'</option>';o+='<article id="ref-'+i+'" data-ref="'+esc(r.id||'')+'"><h2>'+esc(r.h)+'</h2>'+words(r.html)+'</article>'});
   q('#rjump').innerHTML=h;q('#refs').innerHTML=o;if(GUIDE.reflabel)q('[data-v=reference]').textContent=GUIDE.reflabel;
   /* pictures from strips: data-pic is the same list a move's screen uses */
   document.querySelectorAll('#refs [data-pic]').forEach(b=>{const s=JSON.parse(b.dataset.pic);b.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 '+s[2]+' '+s[3]+'" role="img" aria-label="'+esc(b.dataset.cap||'')+'">'+screen(s,0,0,s[2],s[3])+'</svg>')});
-  /* articles off screen are not laid out yet, so aim again once the target is */
-  q('#rjump').onchange=e=>{const t=q('#ref-'+e.target.value);if(t){t.scrollIntoView();let n=4;const f=()=>{t.scrollIntoView();if(--n)requestAnimationFrame(f)};requestAnimationFrame(f)}}}
+  q('#rjump').onchange=e=>aim(e.target.value)}
 else q('[data-v=reference]').remove();
 if(document.querySelectorAll('nav [data-v]').length<2)q('.tabs').hidden=true;
 q('#about').innerHTML=GUIDE.about;
+
+/* articles off screen are not laid out yet, so aim again once the target is */
+function aim(i){const t=q('#ref-'+i);if(!t)return;q('#rjump').value=i;let n=5;const f=()=>{t.scrollIntoView();if(--n)requestAnimationFrame(f)};f()}
+
+/* ---------- find ---------- */
+/* a target is 'lesson-id', 'lesson-id 3' (its third move) or '#ref-id' */
+function goTo(t){if(t[0]=='#'){const i=GUIDE.ref.findIndex(r=>r.id==t.slice(1));show('reference');return aim(i)}
+  const [id,m]=t.split(' ');show('learn');lesson(L.findIndex(l=>l.id==id),m?m-1:0,true)}
+const bare=t=>{const d=document.createElement('i');d.innerHTML=(t||'').replace(/</g,' <');return d.textContent.replace(/\s+/g,' ').trim()};
+let index=null;
+function look(){index=[];L.forEach((l,i)=>{index.push({t:l.t,p:l.p,b:bare(l.g+' '+l.w+' '+(l.n||'')+' '+(l.h||'')),to:l.id,w:2});(l.m||[]).forEach((m,k)=>index.push({t:l.t,p:'Lesson '+(i+1)+', step '+(k+1),b:bare(m.t),to:l.id+' '+(k+1),w:0,l:i}))});
+  GUIDE.ref.forEach((r,i)=>{const d=document.createElement('div');d.innerHTML=words(r.html);const top=[];let h='',a=[];const push=()=>{const b=a.join(' ').replace(/\s+/g,' ').trim();if(h)index.push({t:h,p:r.h,b,to:'#'+r.id,w:1.5});else top.push(b)};
+    /* a setting has its own heading, a table row its own first cell */
+    d.querySelectorAll('h3,p,li,tr').forEach(e=>{if(e.tagName=='H3'){push();h=e.textContent;a=[]}else if(e.tagName=='TR'){const c=e.cells;if(c.length>1)index.push({t:c[0].textContent,p:r.h,b:[...c].slice(1).map(x=>x.textContent).join(' '),to:'#'+r.id,w:1.2})}else a.push(e.textContent)});push();
+    index.push({t:r.h,p:r.g||'',b:top.join(' '),to:'#'+r.id,w:2})});
+  (GUIDE.tasks||[]).forEach(g=>g.items.forEach(([t,to])=>index.push({t,p:g.h,b:'',to,w:2.5})));Object.entries(GUIDE.controls).forEach(([n,t])=>{if(C[n]&&!/^[wb]\d/.test(n))index.push({t:said(n),p:'Controls',b:bare(t),ctl:n,to:'',w:1})})}
+function find(v){const ws=v.toLowerCase().split(/[^a-z0-9#+&!*/.-]+/).filter(Boolean),box=q('#hits');box.className=ws.length?'':'tasks';
+  const row=(h,sub,to,ctl)=>'<li><button data-to="'+esc(to)+'"'+(ctl?' data-find="'+esc(ctl)+'"':'')+'><b>'+h+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</button></li>';
+  if(!ws.length){box.innerHTML=(GUIDE.tasks||[]).map(g=>'<div><h2>'+esc(g.h)+'</h2><ul>'+g.items.map(([t,to])=>row(esc(t),'',to)).join('')+'</ul></div>').join('');return}
+  if(!index)look();const rx=ws.map(w=>new RegExp('(^|[^a-z0-9])'+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i')),seen={},out=[];
+  index.forEach(e=>{let s=e.w;for(const r of rx){const a=r.test(e.t),b=r.test(e.b),c=r.test(e.p);if(!a&&!b&&!c)return;s+=a?6:b?2:1;if(a&&e.t.length<v.length+8)s+=4}out.push([s,e])});
+  out.sort((a,b)=>b[0]-a[0]);const top=out.filter(([,e])=>{const k=e.ctl||e.to.split(' ')[0]+(e.to[0]=='#'?e.t:'');return seen[k]?0:seen[k]=1}).slice(0,40);
+  const mark=t=>{let h=esc(t);ws.forEach(w=>{h=h.replace(new RegExp('(^|[^a-z0-9&;])('+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi'),'$1<mark>$2</mark>')});return h};
+  const bit=b=>{let i=rx.map(r=>b.search(r)).filter(x=>x>=0).sort((a,b)=>a-b)[0]||0;i=i>50?b.lastIndexOf(' ',i-30)+1:0;return(i?'… ':'')+b.slice(i,i+130)+(b.length>i+130?' …':'')};
+  box.innerHTML=top.length?'<ul>'+top.map(([,e])=>row(mark(e.t),[e.p&&esc(e.p),e.b&&mark(bit(e.b))].filter(Boolean).join('. '),e.to,e.ctl)).join('')+'</ul>':'<p>Nothing found. Try one word, or the name as the screen shows it.</p>'}
+q('#q').oninput=e=>find(e.target.value);if(!GUIDE.ref.length&&!(GUIDE.tasks||[]).length&&L.length<12)q('[data-v=find]').remove();else find('');
 
 /* ---------- larger pictures ---------- */
 let zi=null;
@@ -118,6 +144,7 @@ document.addEventListener('click',e=>{const f=s=>e.target.closest(s);let b;
   if(e.target.id=='zoom')return e.target.close();
   if(b=f('[data-pic]'))return zoom(b);
   if(b=f('nav [data-v]'))return show(b.dataset.v);
+  if((b=f('[data-to]'))&&b.dataset.to)return goTo(b.dataset.to);
   if(b=f('[data-find]')){show('controls');return tour(b.dataset.find)}
   if(b=f('[data-ctl]'))return tour(b.dataset.ctl);
   if(f('#whole')||f('.page')&&L[at].m[mv].v){whole=!whole;return stage()}

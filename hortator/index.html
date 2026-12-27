@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hortator on the FM-1</title>
-<meta name="claude:search" content="A hands-on manual for Hortator, the drum machine firmware for the M-VAVE FM-1 synth. 59 step-by-step lessons go from a first beat to a song, with the panel lit up beside the real screen at every step. A reference pictures every screen, every setting and its values, and plays all 45 drum sounds.">
+<meta name="claude:search" content="A hands-on manual for Hortator, the drum machine firmware for the M-VAVE FM-1 synth. 135 step-by-step lessons go from a first beat to generative patches, sound design, live sets and seven complete tracks, with the panel lit up beside the real screen at every step. A searchable reference pictures every screen and setting and plays all 45 sounds, the Grids map and 20 starter beats.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap">
 <style>
 /* change the look here or with GUIDE['colors'] in guide.py: bg, ink, dim, line, soft, accent, on (text on the accent) */
@@ -26,19 +26,19 @@ h1,h2,h3,p,ol,ul{margin:0}button,select{font:inherit;color:inherit}button{cursor
 header{background:var(--accent);color:var(--on);padding:14px 0 12px}
 h1{font-size:26px;line-height:1.1;font-weight:700;text-wrap:balance}header p{margin-top:4px;font-size:15px}
 </style>
-<header><div class="w"><h1>Hortator on the FM-1</h1><p>Build a track by hand, then look up any screen or setting. For version 1.0.1.</p></div></header>
+<header><div class="w"><h1>Hortator on the FM-1</h1><p>Learn it by hand, look up anything, and steal seven tracks. For version 1.0.1.</p></div></header>
 
 <style>
 nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:6px 0 0}
 @media(max-width:759px){nav.slim{top:-42px}}
-.tabs{display:flex;gap:4px;margin-bottom:6px}.tabs button{flex:1;min-height:34px;padding:0 4px;border:0;border-radius:7px;background:none;color:var(--dim);font-size:15px}
+.tabs{display:flex;gap:4px;margin-bottom:6px}.tabs button{flex:1 1 auto;min-height:34px;padding:0 6px;white-space:nowrap;border:0;border-radius:7px;background:none;color:var(--dim);font-size:15px}
 .tabs [aria-selected=true]{background:var(--ink);color:var(--bg);font-weight:500}
 .pick{display:flex;gap:8px;align-items:center}select{flex:1;min-height:36px;padding:0 8px;background:var(--soft);border:1px solid var(--line);border-radius:8px;font-size:16px}
 #count{font-size:13px;color:var(--dim);white-space:nowrap}
 #bar{height:3px;margin-top:6px;background:var(--line)}#bar i{display:block;height:100%;width:0;background:var(--accent)}
 </style>
 <nav class="slim"><div class="w">
-<div class="tabs" role="tablist"><button role="tab" data-v="learn" aria-selected="true">Learn</button><button role="tab" data-v="controls" aria-selected="false">Controls</button><button role="tab" data-v="reference" aria-selected="false">Reference</button></div>
+<div class="tabs" role="tablist"><button role="tab" data-v="learn" aria-selected="true">Learn</button><button role="tab" data-v="find" aria-selected="false">Find</button><button role="tab" data-v="controls" aria-selected="false">Controls</button><button role="tab" data-v="reference" aria-selected="false">Reference</button></div>
 <div class="pick"><select id="jump" aria-label="Jump to a lesson"></select><span id="count"></span><select id="rjump" aria-label="Jump to a section" hidden></select></div></div>
 <div id="bar"><i></i></div></nav>
 
@@ -56,7 +56,7 @@ nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid
 #shot{padding:0;border:0;border-radius:8px;overflow:hidden;background:#000}#shot svg{display:block;width:100%}.row.big{grid-template-columns:minmax(0,1fr)}
 #say{font-size:17px;line-height:1.35}.row .note{font-size:13.5px;margin:6px 0 0;padding-top:5px}#say small{display:block;font-size:13px;color:var(--dim)}.more{border:0;background:none;padding:4px 0;text-decoration:underline;font-size:14px;color:var(--dim)}
 #dots{display:flex;gap:4px;margin-top:4px}#dots button{flex:1;height:24px;padding:0;border:0;background:none;position:relative}#dots button::after{content:"";position:absolute;inset:9px 0;border-radius:4px;background:var(--line)}#dots .was::after{background:var(--dim)}#dots .on::after{background:var(--accent)}
-.idea{font-size:15px}.idea svg,.idea img{display:block;width:100%;height:auto;margin:8px 0}.idea p{margin:8px 0}
+.idea{font-size:15px}.idea svg,.idea img{display:block;width:100%;height:auto;margin:8px 0}.idea p{margin:8px 0}.idea table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.3}.idea td,.idea th{padding:5px 8px 5px 0;text-align:left;vertical-align:top;border-top:1px solid var(--line)}.idea ul{padding-left:18px;margin:8px 0}.idea li{padding:3px 0}
 #go{position:sticky;bottom:0;z-index:3;display:flex;gap:8px;padding:6px 0 calc(6px + env(safe-area-inset-bottom,0px));background:var(--bg)}
 #go button{min-height:46px;border-radius:10px;font-weight:500}#back{flex:0 0 84px;border:1px solid var(--line);background:none}#back:disabled{opacity:.35}#next{flex:1;border:0;background:var(--accent);color:var(--on)}
 #all{padding:10px 0 30px;font-size:15px;color:var(--dim)}#all h3{font-size:15px;color:var(--ink)}#all ol{padding-left:22px}#all li{padding:5px 0;cursor:pointer}#all li.on{color:var(--ink);font-weight:500}
@@ -78,8 +78,18 @@ article{content-visibility:auto;contain-intrinsic-size:auto 900px}article h3{fon
 #zoom{width:min(94vw,520px);padding:10px;border:0;border-radius:14px;background:var(--bg);color:var(--ink)}#zoom::backdrop{background:#000a}#zoom svg{display:block;width:100%;height:auto;border-radius:8px}#zoom p{margin:8px 0;font-weight:500}
 #zoom div{display:flex;gap:8px}#zoom button{flex:1;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--soft)}
 @media(min-width:760px){.lead{grid-template-columns:200px minmax(0,1fr)}.tiles{grid-template-columns:repeat(auto-fill,minmax(98px,1fr))}}
+.beats{display:grid;gap:18px 24px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}.beat svg{display:block;width:100%;height:auto;margin:4px 0}.beat h3{margin:0}.beat p{margin:0}.beat .hear{margin-top:4px}
+.gmap{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px 6px;margin:8px 0}.gmap svg{display:block;width:100%;height:auto}.gmap .hear{width:100%;min-height:34px;padding:0;margin-top:3px;font-size:11.5px;border-width:1px}
+.eu svg{display:block;height:16px;width:auto;max-width:100%}.eu td{padding-block:4px}.bk{font-style:normal;background:var(--ink);color:var(--bg);border-radius:4px;padding:0 5px}
 footer{border-top:1px solid var(--line);padding:12px 0 30px;font-size:14px;color:var(--dim)}
 </style>
+<style>
+#find{padding:10px 0 40px}#find input{width:100%;min-height:46px;padding:0 12px;border:2px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink);font:inherit;font-size:17px}
+#find h2{font-size:18px;margin:18px 0 2px}#hits ul{list-style:none;padding:0}#hits li{border-top:1px solid var(--line)}
+#hits li button{display:block;width:100%;min-height:44px;padding:7px 0;border:0;background:none;text-align:left}#hits b{font-weight:500}#hits small{display:block;color:var(--dim);font-size:13.5px;line-height:1.35}#hits mark{background:none;color:inherit;font-weight:700;text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px}
+@media(min-width:760px){#hits.tasks{columns:2;column-gap:28px}#hits.tasks div{break-inside:avoid}}
+</style>
+<section id="find" hidden><input id="q" type="search" autocomplete="off" aria-label="Search the guide" placeholder="Search: swing, sidechain, LOCKS FULL"><div id="hits" aria-live="polite"></div></section>
 <section id="controls" hidden><div id="tour"></div><p id="what" aria-live="polite"></p><ul id="list"></ul></section>
 <section id="reference" hidden><div id="refs"></div></section>
 <footer id="about"></footer>
